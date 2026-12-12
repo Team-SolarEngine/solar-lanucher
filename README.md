@@ -114,6 +114,8 @@ Use [WeekBox](https://gamebanana.com/tools/23228) instead! Support the team at W
 
 We made a documentation to help you on how to use Solar Launcher to the fullest! [Here's the documentation! Read it throughly.](https://github.com/Team-SolarEngine/solar-lanucher/wiki)
 
-<div align="center"><h1>LICENSE</h1></div>
+<div align="center"><h1>License</h1></div>
 
-This project is licensed under the GPL-3.0-or-later License. See the [LICENSE](LICENSE) file for details.
+Solar Launcher is licensed under the GNU General Public License, version 3 or later. See the [LICENSE](LICENSE) file for details.
+
+Solar Launcher is a free and open source software, and relies on different libraries such as [Tauri](https://v2.tauri.app/), [BeerCSS](https://www.beercss.com/), [Webkit](https://github.com/WebKit/WebKit)/[Webview](https://github.com/MicrosoftEdge/WebView2Browser), [pnpm](https://pnpm.io/), and [flatpak](https://flatpak.org/). All of these are open source, and free to use libraries.
