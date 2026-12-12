@@ -116,4 +116,4 @@ We made a documentation to help you on how to use Solar Launcher to the fullest!
 
 <div align="center"><h1>LICENSE</h1></div>
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the GPL-3.0-or-later License. See the [LICENSE](LICENSE) file for details.

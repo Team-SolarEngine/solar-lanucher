@@ -22,8 +22,8 @@
     </recommends>
     <summary>A launcher for Friday Night Funkin' instances.</summary>
 
-    <metadata_license>MIT</metadata_license>
-    <project_license>MIT</project_license>
+    <metadata_license>GPL-3.0-or-later</metadata_license>
+    <project_license>GPL-3.0-or-later</project_license>
     <url type="homepage">https://github.com/Team-SolarEngine/solar-lanucher</url>
 
     <supports>
