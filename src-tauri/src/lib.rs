@@ -14,6 +14,7 @@ mod downloading;
 mod mods_togglers;
 mod misc;
 mod seven_zip;
+mod logs;
 
 use tauri::Manager;
 
@@ -122,6 +123,11 @@ pub fn run() {
             apps::is_running_in_flatpak,
             apps::kill_app,
             apps::pid_exists,
+            logs::success,
+            logs::debug,
+            logs::warning,
+            logs::error,
+            logs::info,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
