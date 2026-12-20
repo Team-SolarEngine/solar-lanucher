@@ -8,6 +8,7 @@ use super::json::APP_ID;
 
 use super::logs::error as l_err;
 use super::logs::success as l_success;
+use super::logs::info as l_info;
 
 const BINARIES_URL: &str = "https://github.com/Team-SolarEngine/solar-lanucher/raw/refs/heads/main/src-tauri/binaries/";
 
