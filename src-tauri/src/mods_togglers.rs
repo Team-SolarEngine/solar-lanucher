@@ -1,6 +1,9 @@
 use serde::Serialize;
 use std::fs;
 
+use super::logs::error as l_err;
+use super::logs::success as l_success;
+
 #[derive(Serialize)]
 pub struct FolderItem {
     pub path: String,
@@ -68,7 +71,10 @@ pub fn toggle_mod(
      */
     let disabled_folder = format!("{working_directory}/disabled-{type_of}");
     fs::create_dir_all(&disabled_folder)
-        .map_err(|e| format!("Failed to create disabled-mods folder: {e}"))?;
+        .map_err(|e| {
+            l_err(&format!("Failed to create disabled-mods folder: {e}"));
+            format!("Failed to create disabled-mods folder: {e}")
+        })?;
 
     let folder_name = mod_folder.rsplit(['/', '\\']).next().unwrap_or(&mod_folder);
     let mods_path = format!("{working_directory}/{mods_folder}");
@@ -80,11 +86,16 @@ pub fn toggle_mod(
     };
 
     fs::rename(&mod_folder, &destination)
-        .map_err(|e| format!("Failed to move mod: {e}"))?;
+        .map_err(|e| {
+            l_err(&format!("Failed to move mod: {e}"));
+            format!("Failed to move mod: {e}")
+        })?;
 
     if enable {
+        l_success(&format!("Enabled mod: {folder_name}"));
         Ok(format!("Enabled mod: {folder_name}"))
     } else {
+        l_success(&format!("Disabled mod: {folder_name}"));
         Ok(format!("Disabled mod: {folder_name}"))
     }
 }
@@ -100,7 +111,11 @@ pub fn trash_folder(mod_folder: String) -> Result<String, String> {
      */
 
     fs::remove_dir_all(&mod_folder)
-        .map_err(|e| format!("Failed to delete mod: {e}"))?;
+        .map_err(|e| {
+            l_err(&format!("Failed to delete mod: {e}"));
+            format!("Failed to delete mod: {e}")
+        })?;
 
+    l_success(&format!("Trashed mod: {mod_folder}"));
     Ok(format!("Trashed mod: {mod_folder}"))
 }

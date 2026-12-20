@@ -9,6 +9,10 @@ use futures_util::StreamExt;
 use crate::apps::pure_run_command;
 use super::json::APP_ID;
 
+use super::logs::error as l_err;
+use super::logs::debug as l_debug;
+use super::logs::success as l_success;
+
 #[tauri::command]
 pub async fn download_to_custom_dir(
     app: AppHandle,
@@ -28,77 +32,107 @@ pub async fn download_to_custom_dir(
      *     str: The path to the downloaded file.
      */
 
-    println!("Check if it's not a .zip file and check if 7z exists");
+    l_debug("Check if it's not a .zip file and check if 7z exists");
     if !file_name.contains(".zip") && !does_sevenz_exist() {
+        l_err("Looks like you don't have 7z for this file extension! Go to settings and download 7z.");
         return Err(format!("Looks like you don't have 7z for this file extension! Go to settings and download 7z."));
     }
 
-    println!("Starting download for {}", url);
+    l_debug(&format!("Starting download for {}", url));
 
-    println!("Resolve the base directory for the downloads");
+    l_debug("Resolve the base directory for the downloads");
     let base = app
         .path()
         .resolve("solar_lanucher_downloads", BaseDirectory::Home)
-        .map_err(|e| format!("Failed to resolve base dir: {e}"))?;
+        .map_err(|e| {
+            l_err(&format!("Failed to resolve base dir: {e}"));
+            format!("Failed to resolve base dir: {e}")
+        })?;
 
-    println!("Create the base directory if it doesn't exist");
+    l_debug("Create the base directory if it doesn't exist");
     tokio::fs::create_dir_all(&base)
         .await
-        .map_err(|e| format!("Failed to create directory: {e}"))?;
+        .map_err(|e| {
+            l_err(&format!("Failed to create directory: {e}"));
+            format!("Failed to create directory: {e}")
+        })?;
 
-    println!("Self explainatory.");
+    l_debug("Self explainatory.");
     let zip_path = base.join(file_name);
 
-    println!("Download the file from the URL");
+    l_debug("Download the file from the URL");
     let client = Client::new();
     let response = client
         .get(&url)
         .send()
         .await
-        .map_err(|e| format!("Request failed: {e}"))?;
+        .map_err(|e| {
+            l_err(&format!("Request failed: {e}"));
+            format!("Request failed: {e}")
+        })?;
 
-    println!("Check if the response is successful");
+    l_debug("Check if the response is successful");
     if !response.status().is_success() {
+        l_err(&format!("HTTP error: {}", response.status()));
         return Err(format!("HTTP error: {}", response.status()));
     }
 
-    println!("Read the response body");
+    l_debug("Read the response body");
     let mut stream = response.bytes_stream();
 
-    println!("Save the file to the target path");
+    l_debug("Save the file to the target path");
     {
         let mut file = File::create(&zip_path)
-            .map_err(|e| format!("Failed to create file: {e}"))?;
+            .map_err(|e| {
+                l_err(&format!("Failed to create file: {e}"));
+                format!("Failed to create file: {e}")
+            })?;
         while let Some(chunk) = stream.next().await {
-            let chunk = chunk.map_err(|e| format!("Failed to read response: {e}"))?;
+            let chunk = chunk.map_err(|e| {
+                l_err(&format!("Failed to read response: {e}"));
+                format!("Failed to read response: {e}")
+            })?;
             file.write_all(&chunk)
-                .map_err(|e| format!("Failed to write file: {e}"))?;
+                .map_err(|e| {
+                    l_err(&format!("Failed to write file: {e}"));
+                    format!("Failed to write file: {e}")
+                })?;
         }
         file.flush()
-            .map_err(|e| format!("Failed to flush file: {e}"))?;
+            .map_err(|e| {
+                l_err(&format!("Failed to flush file: {e}"));
+                format!("Failed to flush file: {e}")
+            })?;
     }
 
-    println!("Unzip the file");
+    l_debug("Unzip the file");
 
     if does_sevenz_exist() {
-        println!("Using 7zip");
+        l_debug("Using 7zip");
         let cmdoutput = sevenz_unzip_file(
             zip_path.to_str().ok_or("Invalid zip path")?,
             &file_path,
         ).await?;
-        println!("{cmdoutput}");
+        l_debug(&format!("{cmdoutput}"));
     } else {
-        println!("Using `zip` package from rust");
+        l_debug("Using `zip` package from rust");
         pkg_unzip_file(
             zip_path.to_str().ok_or("Invalid zip path")?,
             &file_path,
-        ).map_err(|e| format!("Unzip failed: {e}"))?;
+        ).map_err(|e| {
+            l_err(&format!("Unzip failed: {e}"));
+            format!("Unzip failed: {e}")
+        })?;
     }
 
-    println!("Delete the zip");
-    std::fs::remove_file(zip_path).map_err(|e| format!("Failed to delete zip: {e}"))?;
+    l_debug("Delete the zip");
+    std::fs::remove_file(zip_path).map_err(|e| {
+        l_err(&format!("Failed to delete zip: {e}"));
+        format!("Failed to delete zip: {e}")
+    })?;
 
-    println!("Return the path to the downloaded file");
+    l_debug("Return the path to the downloaded file");
+    l_success("Download done!");
     Ok(file_path)
 }
 
@@ -130,6 +164,8 @@ fn pkg_unzip_file(zip_path: &str, target_dir: &str) -> zip::result::ZipResult<()
             std::io::copy(&mut file, &mut outfile)?;
         }
     }
+
+    l_success("zip crate was able to operate.");
     Ok(())
 }
 
@@ -158,9 +194,10 @@ async fn sevenz_unzip_file(zip_path: &str, target_dir: &str) -> Result<String, S
     let target = if cfg!(windows) { target_dir.replace("/", "\\") } else { target_dir.to_string() };
 
     let args = vec!["x".to_string(), zip, format!("-o{}", target)];
-    println!("  Running: {} {:?}", exe_str, args);
+    l_debug(&format!("Running: {} {:?}", exe_str, args));
     let output = pure_run_command(exe_str, args).await?;
 
+    l_success("7zip was able to operate.");
     Ok(output)
 }
 
@@ -183,6 +220,6 @@ fn does_sevenz_exist() -> bool {
     else if os == "macos" { executable = "7za-mac"; }
     if executable == "" { return false; }
 
-    println!("  Checking: {}", config_dir.join(executable).to_string_lossy());
+    l_debug(&format!("Checking: {}", config_dir.join(executable).to_string_lossy()));
     app_dir.join(executable).exists()
 }

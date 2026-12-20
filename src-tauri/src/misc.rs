@@ -1,5 +1,8 @@
 use std::fs;
 
+use super::logs::error as l_err;
+use super::logs::success as l_success;
+
 #[tauri::command]
 pub fn paste_to_dir(to_copy: &str, dest_to_paste: &str) -> Result<String, String> {
     /*
@@ -14,9 +17,13 @@ pub fn paste_to_dir(to_copy: &str, dest_to_paste: &str) -> Result<String, String
      *    Result<String, String> -> a success message or an error message
      */
     let source = fs::metadata(to_copy)
-        .map_err(|e| format!("Failed to read source path: {e}"))?;
+        .map_err(|e| {
+            l_err(&format!("Failed to read source path: {e}"));
+            format!("Failed to read source path: {e}")
+        })?;
 
     if !source.is_dir() {
+        l_err(&format!("The source path is not a folder: {to_copy}"));
         return Err(format!("The source path is not a folder: {to_copy}"));
     }
 
@@ -30,6 +37,7 @@ pub fn paste_to_dir(to_copy: &str, dest_to_paste: &str) -> Result<String, String
 
     copy_folder_recursive(to_copy, final_destination)?;
 
+    l_success(&format!("Copied {to_copy} to {final_destination}"));
     Ok(format!("Sucessfully copied {to_copy} to {final_destination}"))
 }
 
@@ -45,10 +53,16 @@ fn copy_folder_recursive(source: &str, destination: &str) -> Result<(), String> 
      *    Result<(), String> -> nothing, or an error message
      */
     fs::create_dir_all(destination)
-        .map_err(|e| format!("Failed to create destination folder: {e}"))?;
+        .map_err(|e| {
+            l_err(&format!("Failed to create destination folder: {e}"));
+            format!("Failed to create destination folder: {e}")
+        })?;
 
     let entries = fs::read_dir(source)
-        .map_err(|e| format!("Failed to read source folder: {e}"))?;
+        .map_err(|e| {
+            l_err(&format!("Failed to read source folder: {e}"));
+            format!("Failed to read source folder: {e}")
+        })?;
 
     for entry in entries.flatten() {
         let entry_path = entry.path();
@@ -61,10 +75,14 @@ fn copy_folder_recursive(source: &str, destination: &str) -> Result<(), String> 
             )?;
         } else {
             fs::copy(&entry_path, &new_path)
-                .map_err(|e| format!("Failed to copy file: {e}"))?;
+                .map_err(|e| {
+                    l_err(&format!("Failed to copy file: {e}"));
+                    format!("Failed to copy file: {e}")
+                })?;
         }
     }
 
+    l_success("Copied folder recrusively.");
     Ok(())
 }
 

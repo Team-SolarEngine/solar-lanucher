@@ -2,6 +2,10 @@ use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
 use tauri::{AppHandle, Emitter};
 
+use super::logs::error as l_err;
+use super::logs::debug as l_debug;
+use super::logs::success as l_success;
+
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
 
@@ -41,6 +45,7 @@ pub async fn start_app(
     {
         let trust_exec = async |cmd: &str, dir: &str| -> Result<String, String> {
             let _ = run_command(app.clone(), format!("chmod +x '{}'", cmd), false, dir.to_string(), "none".to_string()).await;
+            l_debug("Trusted executable.");
             Ok("Trusted executable.".to_string())
         };
 
@@ -70,17 +75,26 @@ pub async fn open_folder(
     #[cfg(target_os = "linux")]
     run_command(app, format!("xdg-open \"{}\"", path), false, ".".to_string(), "none".to_string())
         .await
-        .map_err(|e| format!("{}", e))?;
+        .map_err(|e| {
+            l_err(&format!("{}", e));
+            format!("{}", e)
+        })?;
 
     #[cfg(target_os = "macos")]
     run_command(app, format!("open \"{}\"", path), false, ".".to_string(), "none".to_string())
         .await
-        .map_err(|e| format!("{}", e))?;
+        .map_err(|e| {
+            l_err(&format!("{}", e));
+            format!("{}", e)
+        })?;
 
     #[cfg(target_os = "windows")]
     run_command(app, format!("explorer {}", path.replace('/', "\\")), false, ".".to_string(), "none".to_string())
         .await
-        .map_err(|e| format!("{} - If you frequently see this, ignore it.", e))?;
+        .map_err(|e| {
+            l_err(&format!("{} - If you frequently see this, ignore it.", e));
+            format!("{} - If you frequently see this, ignore it.", e)
+        })?;
 
     Ok("Folder opened".to_string())
 }
@@ -97,7 +111,10 @@ pub fn get_file_content(path: String) -> Result<String, String> {
      *    Result<String, String> -> the file content or an error message
      */
     let content = std::fs::read_to_string(&path)
-        .map_err(|e| format!("Failed to read {}: {}", path, e))?;
+        .map_err(|e| {
+            l_err(&format!("Failed to read {}: {}", path, e));
+            format!("Failed to read {}: {}", path, e)
+        })?;
     Ok(content)
 }
 
@@ -244,7 +261,7 @@ pub async fn kill_app(pid: u32) -> Result<String, String> {
      * Yeah that's about it.
      */
 
-    println!("Requested to kill: {}", &pid.to_string());
+    l_debug(&format!("Requested to kill: {}", &pid.to_string()));
     #[cfg(unix)]
     {
         let status = std::process::Command::new("kill")
@@ -254,8 +271,10 @@ pub async fn kill_app(pid: u32) -> Result<String, String> {
             .map_err(|e| e.to_string())?;
 
         if status.success() {
+            l_success(&format!("Process {} terminated.", pid));
             Ok(format!("Process {} terminated.", pid))
         } else {
+            l_err(&format!("Failed to terminate process {}", pid));
             Err(format!("Failed to terminate process {}", pid))
         }
     }
@@ -269,8 +288,10 @@ pub async fn kill_app(pid: u32) -> Result<String, String> {
             .map_err(|e| e.to_string())?;
 
         if status.success() {
+            l_success(&format!("Process {} terminated.", pid));
             Ok(format!("Process {} terminated.", pid))
         } else {
+            l_err(&format!("Failed to terminate process {}", pid));
             Err(format!("Failed to terminate process {}", pid))
         }
     }
