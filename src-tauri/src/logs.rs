@@ -2,12 +2,13 @@ use colored::Colorize;
 use std::fmt::Display;
 
 /// this just builds the log with this format
-///   [ Success ] cute mode; initiated
-///   [ Debug ] windows when webview
-///   [ Warning ] your mum
-///   [ Error ] I think your downloading failed
-///   [ Info ] you have 10 tabs of p
+///   [  Success  ] cute mode; initiated
+///   [   Debug   ] windows when webview
+///   [  Warning  ] your mum
+///   [   Error   ] I think your downloading failed
+///   [   Info    ] you have 10 tabs of p
 fn build_log(log_type: impl Display, log_msg: &str) {
+    if log_msg == "" { return };
     println!(
         "{} {}",
         format!("[{:^11}]", log_type),

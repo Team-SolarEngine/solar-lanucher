@@ -54,7 +54,7 @@ pub async fn download_7z(_app: AppHandle) -> Result<String, String> {
         let url = format!("{BINARIES_URL}/{file_name}");
         let target = app_dir.join(file_name);
 
-        println!("Downloading {url}");
+        l_info(&format!("Downloading {url}"));
         let response = client
             .get(&url)
             .send()

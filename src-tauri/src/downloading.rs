@@ -56,8 +56,6 @@ pub async fn download_to_custom_dir(
             l_err(&format!("Failed to create directory: {e}"));
             format!("Failed to create directory: {e}")
         })?;
-
-    l_debug("Self explainatory.");
     let zip_path = base.join(file_name);
 
     l_debug("Download the file from the URL");

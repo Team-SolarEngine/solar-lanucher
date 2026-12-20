@@ -16,6 +16,7 @@ mod misc;
 mod seven_zip;
 mod logs;
 
+use logs::info as l_info;
 use tauri::Manager;
 
 #[tauri::command]
@@ -79,7 +80,7 @@ pub fn run() {
              * already forwards any deep link argument to the running instance
              * before this callback fires.
              */
-            println!("single instance triggered with: {argv:?} for {}", app.package_info().name);
+            l_info(&format!("single instance triggered with: {argv:?} for {}", app.package_info().name));
         }))
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
