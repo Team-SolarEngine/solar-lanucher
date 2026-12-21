@@ -1,6 +1,5 @@
 <script lang="ts">
     import { invoke } from "@tauri-apps/api/core";
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import { pickFile } from "$lib/interface";
     import { sendNotif, getOS } from "$lib/sys";
     import CardApp from "../CardApp.svelte";
@@ -26,16 +25,7 @@
 
     const callError: any = getContext('errorReport');
     const localInstance: any = getContext('localInstance');
-
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    })
-
-    function useComponentSnackbarError(message: string) {
-        useSnackbarError(message, snackbar);
-    }
+    const SnackbarContext: any = getContext('snackbar');
 
     $effect(() => {
         if (modalGameBanana) {
@@ -129,7 +119,11 @@
          *     url: string -> the url pass through to download the mod
          * 
          */
-        if (!downloadPath) return useComponentSnackbarError("Please input a download path.");
+        if (!downloadPath) return SnackbarContext({
+            active: true,
+            type: "error",
+            message: "Please input a download path."
+        });
 
         modalGameBanana = false;
         modalDownload = true;
@@ -330,5 +324,3 @@
     <span>{#await getWord("download_waiting.description") then word}{@html word}{/await}</span>
     <progress class="wavy indeterminate" value="100" max="100"></progress>
 </dialog>
-
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>

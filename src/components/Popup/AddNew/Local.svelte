@@ -1,7 +1,6 @@
 <script lang="ts">
     import { invoke } from "@tauri-apps/api/core";
     import CardApp from "../../CardApp.svelte";
-    import { useSnackbarError, type Snackbar, pickFile } from "$lib/interface";
     import { getWord } from "$lib/localization";
     import { getOS } from "$lib/sys";
     import { getContext } from "svelte";
@@ -22,15 +21,7 @@
     let submitted = $state(false)
     let showExplorer = $state(false)
     let folderContents: Array<{ path: string; is_folder: boolean }> = $state([]);
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    })
-
-    function useComponentSnackbarError(message: string) {
-        useSnackbarError(message, snackbar);
-    }
+    const SnackbarContext: any = getContext('snackbar');
 
     $effect(() => {
         if (localInstanceDat.open && localInstanceDat) {
@@ -79,7 +70,11 @@
                 requiredFields.push("Instance path executable")
             }
 
-            return useComponentSnackbarError(`Please fill in the required fields: ${requiredFields.join(", ")}.`)
+            return SnackbarContext({
+                active: true,
+                type: "error",
+                message: `Please fill in the required fields: ${requiredFields.join(", ")}.`
+            });
         }
 
         try {
@@ -143,7 +138,11 @@
         try {
             folderContents = await invoke("list_folder", { workingDirectory: appWorkingDirectory, showFoldersOnly: false });
         } catch (e) {
-            useComponentSnackbarError(`Failed to list contents: ${e}`)
+            SnackbarContext({
+                active: true,
+                type: "error",
+                message: `Failed to list contents: ${e}`
+            });
         }
     }
 
@@ -272,7 +271,7 @@
     </article>
 </article>
 
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>
+
 
 <style>
     ._explorer {

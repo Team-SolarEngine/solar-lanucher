@@ -1,6 +1,5 @@
 <script lang="ts">
     import { invoke } from "@tauri-apps/api/core";
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import { getWord } from "$lib/localization";
     import { saveSetting } from "$lib/settings";
     import { getContext } from "svelte";
@@ -17,11 +16,7 @@
     let repos = $state<RepoEntry[]>([]);
     let newRepo = $state<RepoEntry>({ name: "", url: "", imageUrl: "" });
     let isAdding = $state(false);
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    }); function useComponentSnackbarError(message: string) { useSnackbarError(message, snackbar); }
+    const SnackbarContext: any = getContext('snackbar');
 
     async function loadRepos() {
         /*
@@ -56,7 +51,11 @@
          * It then saves the updated array and resets the form.
          */
         if (!newRepo.name || !newRepo.url) {
-            useComponentSnackbarError("Name and URL are required.");
+            SnackbarContext({
+                active: true,
+                type: "error",
+                message: "Name and URL are required."
+            });
             return;
         }
 
@@ -144,4 +143,3 @@
     </nav>
 </dialog>
 
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>

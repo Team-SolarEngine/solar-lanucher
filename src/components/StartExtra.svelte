@@ -1,6 +1,5 @@
 <script lang="ts">
     import { invoke } from "@tauri-apps/api/core";
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import { getWord } from "$lib/localization";
     import { getContext, onMount } from "svelte";
     import {
@@ -11,6 +10,7 @@
     } from "$lib/instance.svelte";
 
     const terminalDialog: any = getContext('terminal')
+    const SnackbarContext: any = getContext('snackbar');
     let {
         executeCommand = "",
         workingDirectory = "",
@@ -23,16 +23,6 @@
         stretch = false,
         firstTimePopup,
     } = $props();
-
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    })
-
-    function useComponentSnackbarError(message: string) {
-        useSnackbarError(message, snackbar);
-    }
 
     let isRunning = $state(false);
     let checking = $state(false);
@@ -129,7 +119,11 @@
                 appIconURL
             })
         } catch (e) {
-            useComponentSnackbarError(`Failed to start app: ${e}`);
+            SnackbarContext({
+                active: true,
+                type: "error",
+                message: `Failed to start app: ${e}`
+            });
         }
     }
 
@@ -141,7 +135,11 @@
         try {
             await invoke("open_folder", { path: workingDirectory });
         } catch (e) {
-            useComponentSnackbarError(`Failed to open folder: ${e}`);
+            SnackbarContext({
+                active: true,
+                type: "error",
+                message: `Failed to open folder: ${e}`
+            });
         }
     }
 
@@ -154,7 +152,11 @@
             await invoke("delete_key", { collection: "apps", key: index });
             onDeleted();
         } catch (e) {
-            useComponentSnackbarError(`Failed to delete app: ${e}`);
+            SnackbarContext({
+                active: true,
+                type: "error",
+                message: `Failed to delete app: ${e}`
+            });
         }
     }
 
@@ -167,7 +169,11 @@
             await invoke("trash_folder", { modFolder: workingDirectory });
             await deleteApp();
         } catch (e) {
-            useComponentSnackbarError(`Failed to delete instance: ${e}`);
+            SnackbarContext({
+                active: true,
+                type: "error",
+                message: `Failed to delete instance: ${e}`
+            });
         }
     }
 
@@ -262,5 +268,3 @@
         </button>
     </div>
 </dialog>
-
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>

@@ -1,6 +1,5 @@
 <script lang="ts">
     import { invoke } from "@tauri-apps/api/core";
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import { pickFile } from "$lib/interface";
     import { sendNotif } from "$lib/sys";
     import { getWord } from "$lib/localization";
@@ -15,11 +14,7 @@
     let modalDownloading = $state(false);
     let pathToDownload = $state("");
     let path = $state("");
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    });
+    const SnackbarContext: any = getContext('snackbar');
 
     let engines = $state<Array<{
       name: string;
@@ -46,10 +41,6 @@
         { name: "Psych Engine", url: "ShadowMario/FNF-PsychEngine", imageUrl: "https://shadowmario.github.io/psychengine.lua/assets/icon.ico" },
         { name: "Funkin", url: "FunkinCrew/Funkin", imageUrl: "https://avatars.githubusercontent.com/u/117059284?s=200&v=4" }
     ];
-
-    function useComponentSnackbarError(message: string) {
-        useSnackbarError(message, snackbar);
-    }
 
     async function getAllEngines() {
         /*
@@ -98,7 +89,11 @@
                     })),
                 });
             } catch (e) {
-                useComponentSnackbarError(`Failed to fetch ${name}: ${e}`);
+                SnackbarContext({
+                    active: true,
+                    type: "error",
+                    message: `Failed to fetch ${name}: ${e}`
+                });
             }
         }
     }
@@ -118,7 +113,11 @@
          *     }> -> an array of objects containing the file's name, icon URL, and description
          */
 
-        if (!pathToDownload) return useComponentSnackbarError("Missing input for download path.");
+        if (!pathToDownload) return SnackbarContext({
+            active: true,
+            type: "error",
+            message: "Missing input for download path."
+        });
 
         downloadEngineDat.open = false;
         modalDownloading = true;
@@ -303,5 +302,3 @@
     <span>For you to wait, why don't you watch YouTube? Massive time killer by the way.</span>
     <progress class="wavy indeterminate" value="100" max="100"></progress>
 </dialog>
-
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>

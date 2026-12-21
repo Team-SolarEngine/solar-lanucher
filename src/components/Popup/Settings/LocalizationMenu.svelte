@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import { getUserLanguage, getWord, getLocalization } from "$lib/localization";
-    import { onMount } from "svelte";
+    import { getContext, onMount } from "svelte";
     import { saveSetting } from "$lib/settings";
 
     let { currentlyOpen = $bindable() } = $props();
     let requireRestart = $state(false);
+    const SnackbarContext: any = getContext('snackbar');
 
     let localization = $state("");
 
@@ -18,12 +18,6 @@
       { name: "LOLcat", code: "lolcat", flag: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Orange_tabby_cat_sitting_on_fallen_leaves-Hisashi-01A.jpg/960px-Orange_tabby_cat_sitting_on_fallen_leaves-Hisashi-01A.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail", translator: "CharGoldenYT & Daveberry"},
       { name: "Italy", code: "it-IT", flag: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Flag_of_Italy.svg/250px-Flag_of_Italy.svg.png?utm_source=it.wikipedia.org&utm_campaign=parser&utm_content=thumbnail", translator: "Sely"},
     ]);
-
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    }); function useComponentSnackbarError(message: string) { useSnackbarError(message, snackbar); }
 
     async function saveLanguage(value: any) {
         /*
@@ -112,5 +106,3 @@
 <style>
     .selected { border-left: 3px solid var(--primary); }
 </style>
-
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>

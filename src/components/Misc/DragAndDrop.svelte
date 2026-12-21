@@ -4,7 +4,6 @@
     import CardApp from "../CardApp.svelte";
     import { pickFile } from "$lib/interface";
     import { invoke } from "@tauri-apps/api/core";
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import { getWord } from "$lib/localization";
     import { loadApps, type AppData } from "$lib/apps";
     import { loadSetting } from "$lib/settings";
@@ -18,14 +17,7 @@
     const localInstance: any = getContext("localInstance")
 
     let apps = $state<AppData[]>([]);
-
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    }); function useComponentSnackbarError(message: string) {
-        useSnackbarError(message, snackbar);
-    }
+    const SnackbarContext: any = getContext('snackbar');
 
     async function loadInstances() {
         try {
@@ -58,7 +50,11 @@
             pathToCopy = "";
             pathToPaste = "";
         } catch (e) {
-            useComponentSnackbarError(`Failed to copy mod: ${e}`)
+            SnackbarContext({
+                active: true,
+                type: "error",
+                message: `Failed to copy mod: ${e}`
+            });
         }
     }
 
@@ -185,5 +181,3 @@
         opacity: 100%;
     }
 </style>
-
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>
