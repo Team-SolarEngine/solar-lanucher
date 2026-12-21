@@ -265,8 +265,8 @@
 <DragAndDrop/>
 <ErrorPopup bind:errorDat/>
 <Terminal bind:terminalMetadata/>
-<SelectTerminal thisVar={activeTerminalMetadata}/>
-<Snackbar sbvar={snackbarVar} />
+<SelectTerminal bind:thisVar={activeTerminalMetadata}/>
+<Snackbar bind:sbvar={snackbarVar} />
 
 <Local onAppAdded={loadInstances} bind:localInstanceDat/>
 <Download bind:downloadEngineDat />
