@@ -34,8 +34,9 @@
         try {
             await invoke("download_7z");
         } catch(e) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: "Could not download 7zip: " + e
             });
@@ -48,7 +49,7 @@
     let compactMode = $state(false);
     let localization = $state("");
     let { modalForFirstTime = $bindable() } = $props()
-    const SnackbarContext: any = getContext('snackbar');
+    const Logger: any = getContext('logger');
 </script>
 
 <div class="overlay" class:active={modalForFirstTime}></div>

@@ -17,7 +17,7 @@
     const localInstance: any = getContext("localInstance")
 
     let apps = $state<AppData[]>([]);
-    const SnackbarContext: any = getContext('snackbar');
+    const Logger: any = getContext('logger');
 
     async function loadInstances() {
         try {
@@ -50,8 +50,9 @@
             pathToCopy = "";
             pathToPaste = "";
         } catch (e) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Failed to copy mod: ${e}`
             });

@@ -23,7 +23,7 @@
         enabled: boolean;
     }>>([]);
 
-    const SnackbarContext: any = getContext('snackbar');
+    const Logger: any = getContext('logger');
     let instancesOfInstnaces = $state<AppData[]>([]);
     let instancesDialog = $state(false);
     let selectedModFolder = $state("");
@@ -37,8 +37,9 @@
         try {
             await invoke("open_folder", { path: workingDirectory });
         } catch (e) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Failed to open folder: ${e}`
             });
@@ -70,8 +71,9 @@
                 mods.push({ ...(await readMod(modFolder.path)), enabled: false });
             }
         } catch (error) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Failed to list ${modsFolder}: ${error}`
             });
@@ -135,8 +137,9 @@
             });
             await listMods();
         } catch (error) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Failed to toggle mod: ${error}`
             });
@@ -156,8 +159,9 @@
             await invoke("trash_folder", { modFolder });
             await listMods();
         } catch(e) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Failed to trash folder: ${e}`
             });
@@ -170,8 +174,9 @@
             if (await getOS() == "windows") workingDirectory.replaceAll("/", "\\")
             await invoke("pure_run_command", { command: editorCMD, args: [workingDirectory] })
         } catch(e) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Failed to open editor: ${e}`
             });
@@ -191,8 +196,9 @@
             await trashMod(modFolder)
             instancesDialog = false;
         } catch(e) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Failed to transfer mod folder: ${e}`
             });

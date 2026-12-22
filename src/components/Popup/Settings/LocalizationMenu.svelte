@@ -5,7 +5,7 @@
 
     let { currentlyOpen = $bindable() } = $props();
     let requireRestart = $state(false);
-    const SnackbarContext: any = getContext('snackbar');
+    const Logger: any = getContext('logger');
 
     let localization = $state("");
 

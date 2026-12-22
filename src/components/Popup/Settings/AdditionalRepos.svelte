@@ -16,7 +16,7 @@
     let repos = $state<RepoEntry[]>([]);
     let newRepo = $state<RepoEntry>({ name: "", url: "", imageUrl: "" });
     let isAdding = $state(false);
-    const SnackbarContext: any = getContext('snackbar');
+    const Logger: any = getContext('logger');
 
     async function loadRepos() {
         /*
@@ -51,8 +51,9 @@
          * It then saves the updated array and resets the form.
          */
         if (!newRepo.name || !newRepo.url) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: "Name and URL are required."
             });

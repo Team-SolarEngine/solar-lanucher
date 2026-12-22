@@ -14,7 +14,7 @@
     let modalDownloading = $state(false);
     let pathToDownload = $state("");
     let path = $state("");
-    const SnackbarContext: any = getContext('snackbar');
+    const Logger: any = getContext('logger');
 
     let engines = $state<Array<{
       name: string;
@@ -89,8 +89,9 @@
                     })),
                 });
             } catch (e) {
-                SnackbarContext({
+                Logger({
                     active: true,
+                    show: true,
                     type: "error",
                     message: `Failed to fetch ${name}: ${e}`
                 });
@@ -113,8 +114,9 @@
          *     }> -> an array of objects containing the file's name, icon URL, and description
          */
 
-        if (!pathToDownload) return SnackbarContext({
+        if (!pathToDownload) return Logger({
             active: true,
+            show: true,
             type: "error",
             message: "Missing input for download path."
         });

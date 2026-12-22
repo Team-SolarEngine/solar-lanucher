@@ -21,7 +21,7 @@
     let submitted = $state(false)
     let showExplorer = $state(false)
     let folderContents: Array<{ path: string; is_folder: boolean }> = $state([]);
-    const SnackbarContext: any = getContext('snackbar');
+    const Logger: any = getContext('logger');
 
     $effect(() => {
         if (localInstanceDat.open && localInstanceDat) {
@@ -70,8 +70,9 @@
                 requiredFields.push("Instance path executable")
             }
 
-            return SnackbarContext({
+            return Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Please fill in the required fields: ${requiredFields.join(", ")}.`
             });
@@ -138,8 +139,9 @@
         try {
             folderContents = await invoke("list_folder", { workingDirectory: appWorkingDirectory, showFoldersOnly: false });
         } catch (e) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Failed to list contents: ${e}`
             });

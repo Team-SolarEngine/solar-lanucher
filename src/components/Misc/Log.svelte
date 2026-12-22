@@ -19,36 +19,39 @@ tertiary  -> warning                       -> warning
     import { invoke } from "@tauri-apps/api/core";
 
     // active: boolean
+    // show: boolean <- main reason why this is added because of silent logging
     // type: string
     // message: string
-    let { sbvar = $bindable() } = $props()
+    let { logvar = $bindable() } = $props()
 
     $effect(() => {
-        if (sbvar.active) {
-            switch (sbvar.type) {
+        if (logvar.active) {
+          if (!logvar.show) logvar.active = false;
+
+          switch (logvar.type) {
                 case "error":
-                    invoke("error", { msg: sbvar.message }); break
+                    invoke("error", { msg: logvar.message }); break
                 case "primary":
-                    invoke("success", { msg: sbvar.message }); break
+                    invoke("success", { msg: logvar.message }); break
                 case "secondary":
-                    invoke("info", { msg: sbvar.message }); break
+                    invoke("info", { msg: logvar.message }); break
                 case "tertiary":
-                    invoke("warning", { msg: sbvar.message }); break
+                    invoke("warning", { msg: logvar.message }); break
                 default:
-                    invoke("debug", { msg: sbvar.message }); break
+                    invoke("debug", { msg: logvar.message }); break
             }
 
             setTimeout(() => {
-                sbvar.active = false;
+                logvar.active = false;
             }, 5000)
         }
     })
 </script>
 
 <div
-    class="snackbar {sbvar.type}"
-    class:active={sbvar.active}
-    onclick={() => sbvar.active = false}
+    class="snackbar {logvar.type}"
+    class:active={logvar.active}
+    onclick={() => logvar.active = false}
 >
-    <div class="max">{sbvar.message}</div>
+    <div class="max">{logvar.message}</div>
 </div>

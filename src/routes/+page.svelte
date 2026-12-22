@@ -24,7 +24,7 @@
     import { playSound } from "$lib/sounds";
     import Terminal from "../components/Misc/Terminal.svelte";
     import SelectTerminal from "../components/Misc/SelectTerminal.svelte";
-    import Snackbar from "../components/Misc/Snackbar.svelte";
+    import Log from "../components/Misc/Log.svelte";
 
     let apps = $state<AppData[]>([]);
 
@@ -88,13 +88,14 @@
     });
     setContext('activeTerminal', (dat: any) => { activeTerminalMetadata = dat })
 
-    let snackbarVar = $state({
+    let loggerVar = $state({
         active: false,
+        show: true,
         type: "",
         message: ""
     });
-    setContext('snackbar', (dat: any) => { snackbarVar = dat })
-    const SnackbarContext: any = getContext('snackbar');
+    setContext('logger', (dat: any) => { loggerVar = dat })
+    const Logger: any = getContext('logger');
 
     async function handleDeepLink(url: string) {
         /*
@@ -113,8 +114,9 @@
                 modalGameBanana = true;
             }
         } catch (e) {
-            SnackbarContext({
+            Logger({
               active: true,
+              show: true,
               type: "error",
               message: `Failed to handle deep link: ${e}`
             });
@@ -161,8 +163,9 @@
           return false;
         }
       } catch(e) {
-        SnackbarContext({
+        Logger({
           active: true,
+          show: true,
           type: "error",
           message: `Could not check for JSON file. ${e}`
         });
@@ -266,7 +269,7 @@
 <ErrorPopup bind:errorDat/>
 <Terminal bind:terminalMetadata/>
 <SelectTerminal bind:thisVar={activeTerminalMetadata}/>
-<Snackbar bind:sbvar={snackbarVar} />
+<Log bind:logvar={loggerVar} />
 
 <Local onAppAdded={loadInstances} bind:localInstanceDat/>
 <Download bind:downloadEngineDat />

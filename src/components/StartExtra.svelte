@@ -10,7 +10,7 @@
     } from "$lib/instance.svelte";
 
     const terminalDialog: any = getContext('terminal')
-    const SnackbarContext: any = getContext('snackbar');
+    const Logger: any = getContext('logger');
     let {
         executeCommand = "",
         workingDirectory = "",
@@ -119,8 +119,9 @@
                 appIconURL
             })
         } catch (e) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Failed to start app: ${e}`
             });
@@ -135,8 +136,9 @@
         try {
             await invoke("open_folder", { path: workingDirectory });
         } catch (e) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Failed to open folder: ${e}`
             });
@@ -152,8 +154,9 @@
             await invoke("delete_key", { collection: "apps", key: index });
             onDeleted();
         } catch (e) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Failed to delete app: ${e}`
             });
@@ -169,8 +172,9 @@
             await invoke("trash_folder", { modFolder: workingDirectory });
             await deleteApp();
         } catch (e) {
-            SnackbarContext({
+            Logger({
                 active: true,
+                show: true,
                 type: "error",
                 message: `Failed to delete instance: ${e}`
             });

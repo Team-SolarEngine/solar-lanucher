@@ -25,7 +25,7 @@
 
     const callError: any = getContext('errorReport');
     const localInstance: any = getContext('localInstance');
-    const SnackbarContext: any = getContext('snackbar');
+    const Logger: any = getContext('logger');
 
     $effect(() => {
         if (modalGameBanana) {
@@ -119,8 +119,9 @@
          *     url: string -> the url pass through to download the mod
          * 
          */
-        if (!downloadPath) return SnackbarContext({
+        if (!downloadPath) return Logger({
             active: true,
+            show: true,
             type: "error",
             message: "Please input a download path."
         });
