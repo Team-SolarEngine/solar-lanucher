@@ -5,13 +5,13 @@ lets find out
 there are like 5 different snackbars but
 these are the ones that important
 
-types     | purpose                        |  to rust code
+types   | purpose                        |  style
 ----------------------------------------------------------
-default   -> the default                   -> debug
-error     -> use when somethign went wrong -> err
-primary   -> success                       -> success
-secondary -> info                          -> info
-tertiary  -> warning                       -> warning
+debug   -> the default                   -> 
+err     -> use when somethign went wrong -> error
+success -> success                       -> primary
+info    -> info                          -> secondary
+warning -> warning                       -> tertiary
 
 -->
 
@@ -23,6 +23,7 @@ tertiary  -> warning                       -> warning
     // type: string
     // message: string
     let { logvar = $bindable() } = $props()
+    let classForStyle = $state("")
 
     $effect(() => {
         if (logvar.active) {
@@ -30,14 +31,19 @@ tertiary  -> warning                       -> warning
 
           switch (logvar.type) {
                 case "error":
+                    classForStyle = "error"
                     invoke("error", { msg: logvar.message }); break
-                case "primary":
+                case "success":
+                    classForStyle = "primary"
                     invoke("success", { msg: logvar.message }); break
-                case "secondary":
+                case "info":
+                    classForStyle = "secondary"
                     invoke("info", { msg: logvar.message }); break
-                case "tertiary":
+                case "warning":
+                    classForStyle = "tertiary"
                     invoke("warning", { msg: logvar.message }); break
                 default:
+                    classForStyle = ""
                     invoke("debug", { msg: logvar.message }); break
             }
 
