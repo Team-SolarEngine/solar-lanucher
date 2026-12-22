@@ -161,7 +161,7 @@ jobs:
 
       - name: Push Discord Webhoook
         run: |
-            python python/push_announcement.py \
+            python scripts/push_announcement.py \
               ${{ secrets.DISCORD_WEBHOOK_URL }} \
               ${{ inputs.version }} \
               false

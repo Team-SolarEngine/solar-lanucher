@@ -15,7 +15,7 @@ This proves that you have done testing for the app so in the future, it does not
 ### Feature/Bug PR
 - [ ] `pnpm run tauri build` and compiles without issues.
 - [ ] Rummaging through the app trying to bug it.
-- [ ] Testing other localization and using `python python/add_localization`.
+- [ ] Testing other localization and using `python scripts/add_localization`.
 
 ### Localization PR
 - [ ] I added my language with my language code and thumbnail from [wikipedia](https://www.wikipedia.org/) in `LocalizationMenu.svelte`. (Only for translations that hasn't had one.)

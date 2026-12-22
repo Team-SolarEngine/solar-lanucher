@@ -12,14 +12,14 @@ const INFO_APP = {
 
 async function updatePackageJson() {
     try {
-        const file = await readFile("package.json", 'utf8')
+        const file = await readFile("../package.json", 'utf8')
         const fileContent = JSON.parse(file);
 
         fileContent["name"] = INFO_APP["name"]
         fileContent["version"] = INFO_APP["version"]
         fileContent["description"] = INFO_APP["description"]
 
-        await writeFile("package.json", `${JSON.stringify(fileContent, null, 2)}\n`, 'utf8');
+        await writeFile("../package.json", `${JSON.stringify(fileContent, null, 2)}\n`, 'utf8');
     } catch (e) {
         console.error(e)
     }
@@ -27,7 +27,7 @@ async function updatePackageJson() {
 
 async function updateTauriJson() {
     try {
-        const file = await readFile("src-tauri/tauri.conf.json", 'utf8')
+        const file = await readFile("../src-tauri/tauri.conf.json", 'utf8')
         const fileContent = JSON.parse(file);
 
         fileContent["productName"] = INFO_APP["full_name"]
@@ -35,7 +35,7 @@ async function updateTauriJson() {
         fileContent["version"] = INFO_APP["version"]
         fileContent["identifier"] = INFO_APP["identifier"]
 
-        await writeFile("src-tauri/tauri.conf.json", `${JSON.stringify(fileContent, null, 2)}\n`, 'utf8');
+        await writeFile("../src-tauri/tauri.conf.json", `${JSON.stringify(fileContent, null, 2)}\n`, 'utf8');
     } catch (e) {
         console.error(e)
     }
@@ -43,7 +43,7 @@ async function updateTauriJson() {
 
 async function updateCargoToml() {
     try {
-        const file = await readFile("src-tauri/Cargo.toml", 'utf8')
+        const file = await readFile("../src-tauri/Cargo.toml", 'utf8')
         const fileContent = parse(file);
 
         fileContent.package["name"] = INFO_APP["name"]
@@ -52,7 +52,7 @@ async function updateCargoToml() {
         fileContent.package["authors"] = INFO_APP["author"]
         fileContent.lib["name"] = INFO_APP["name"] + "_lib"
 
-        await writeFile("src-tauri/Cargo.toml", stringify(fileContent), 'utf8');
+        await writeFile("../src-tauri/Cargo.toml", stringify(fileContent), 'utf8');
     } catch (e) {
         console.error(e)
     }
