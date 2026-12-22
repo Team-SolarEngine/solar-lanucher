@@ -56,6 +56,7 @@
             splash = splashes[Math.floor(Math.random() * splashes.length)];
 
             if (!await loadSetting("disableSounds") && !name) {
+                // these don't need a logger, so these can just be skipped, lol!
                 switch(splash) {
                     case "jarona!":
                         setTimeout(() => {

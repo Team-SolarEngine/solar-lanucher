@@ -21,7 +21,7 @@
         try {
             apps = await loadApps();
         } catch (e) {
-            console.error("Failed to load apps:", e);
+            Logger({ active: true, show: true, type: "error", message: `Failed to load apps: ${e}` });
         }
     }
 

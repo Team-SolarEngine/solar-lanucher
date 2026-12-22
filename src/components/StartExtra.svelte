@@ -1,6 +1,5 @@
 <script lang="ts">
     import { invoke } from "@tauri-apps/api/core";
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import { getWord } from "$lib/localization";
     import { getContext, onMount } from "svelte";
     import {
@@ -11,6 +10,7 @@
     } from "$lib/instance.svelte";
 
     const terminalDialog: any = getContext('terminal')
+    const Logger: any = getContext('logger');
     let {
         executeCommand = "",
         workingDirectory = "",
@@ -23,16 +23,6 @@
         stretch = false,
         firstTimePopup,
     } = $props();
-
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    })
-
-    function useComponentSnackbarError(message: string) {
-        useSnackbarError(message, snackbar);
-    }
 
     let isRunning = $state(false);
     let checking = $state(false);
@@ -65,7 +55,7 @@
 
             isRunning = instanceIsRunning(workingDirectory);
         } catch (e) {
-            console.error("Failed to check app processes:", e);
+            Logger({ active: true, show: true, type: "error", message: `Failed to check app processes: ${e}` });
             if (!disposed) {
                 isRunning = instanceIsRunning(workingDirectory);
             }
@@ -97,7 +87,7 @@
          *    openTerminal: boolean -> whether to open a terminal or run hidden
          */
         try {
-            console.log(`currrent pid: ${pid}`)
+            Logger({ active: true, show: false, type: "debug", message: `Currrent pid: ${pid}` });
             if (instanceIsRunning(workingDirectory)) {
                 const pids = getInstancePids(workingDirectory);
 
@@ -113,7 +103,7 @@
             }
 
             const sanitized = crypto.randomUUID();
-            console.log(sanitized)
+            Logger({ active: true, show: false, type: "debug", message: `UUID given: ${sanitized}` });
             pid = await invoke("start_app", {
                 workingDir: workingDirectory,
                 commandExec: executeCommand,
@@ -129,7 +119,12 @@
                 appIconURL
             })
         } catch (e) {
-            useComponentSnackbarError(`Failed to start app: ${e}`);
+            Logger({
+                active: true,
+                show: true,
+                type: "error",
+                message: `Failed to start app: ${e}`
+            });
         }
     }
 
@@ -141,7 +136,12 @@
         try {
             await invoke("open_folder", { path: workingDirectory });
         } catch (e) {
-            useComponentSnackbarError(`Failed to open folder: ${e}`);
+            Logger({
+                active: true,
+                show: true,
+                type: "error",
+                message: `Failed to open folder: ${e}`
+            });
         }
     }
 
@@ -154,7 +154,12 @@
             await invoke("delete_key", { collection: "apps", key: index });
             onDeleted();
         } catch (e) {
-            useComponentSnackbarError(`Failed to delete app: ${e}`);
+            Logger({
+                active: true,
+                show: true,
+                type: "error",
+                message: `Failed to delete app: ${e}`
+            });
         }
     }
 
@@ -167,7 +172,12 @@
             await invoke("trash_folder", { modFolder: workingDirectory });
             await deleteApp();
         } catch (e) {
-            useComponentSnackbarError(`Failed to delete instance: ${e}`);
+            Logger({
+                active: true,
+                show: true,
+                type: "error",
+                message: `Failed to delete instance: ${e}`
+            });
         }
     }
 
@@ -262,5 +272,3 @@
         </button>
     </div>
 </dialog>
-
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>

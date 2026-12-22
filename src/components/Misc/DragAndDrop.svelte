@@ -4,7 +4,6 @@
     import CardApp from "../CardApp.svelte";
     import { pickFile } from "$lib/interface";
     import { invoke } from "@tauri-apps/api/core";
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import { getWord } from "$lib/localization";
     import { loadApps, type AppData } from "$lib/apps";
     import { loadSetting } from "$lib/settings";
@@ -18,20 +17,13 @@
     const localInstance: any = getContext("localInstance")
 
     let apps = $state<AppData[]>([]);
-
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    }); function useComponentSnackbarError(message: string) {
-        useSnackbarError(message, snackbar);
-    }
+    const Logger: any = getContext('logger');
 
     async function loadInstances() {
         try {
             apps = await loadApps();
         } catch (e) {
-            console.error("Failed to load apps:", e);
+            Logger({ active: true, show: true, type: "error", message: `Failed to load apps: ${e}` });
         }
     }
 
@@ -58,7 +50,12 @@
             pathToCopy = "";
             pathToPaste = "";
         } catch (e) {
-            useComponentSnackbarError(`Failed to copy mod: ${e}`)
+            Logger({
+                active: true,
+                show: true,
+                type: "error",
+                message: `Failed to copy mod: ${e}`
+            });
         }
     }
 
@@ -68,22 +65,22 @@
         getCurrentWebview().onDragDropEvent((event) => {
             if (event.payload.type === "enter") {
                 hoveringDrag = true;
-                console.log("Entering with files:", event.payload.paths);
+                Logger({ active: true, show: false, type: "debug", message: `Entering with files: ${event.payload.paths}` });
             } else if (event.payload.type === "over") {
                 if (!hoveringDrag) {
                     hoveringDrag = true
-                    console.log("Hovering files");
+                    Logger({ active: true, show: false, type: "debug", message: `Hovering files` });
                 }
             } else if (event.payload.type === "drop") {
-                console.log("Dropping files");
                 pathToCopy = event.payload.paths[0];
                 openDialogForInstances = true;
                 loadInstances();
                 hoveringDrag = false;
+                Logger({ active: true, show: false, type: "debug", message: `Dropping files` });
             } else {
                 if (hoveringDrag) {
                     hoveringDrag = false
-                    console.log("Cancelled drop");
+                    Logger({ active: true, show: false, type: "debug", message: `Cancelled drop` });
                 }
             }
         }).then((unlistenFn) => {
@@ -185,5 +182,3 @@
         opacity: 100%;
     }
 </style>
-
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>

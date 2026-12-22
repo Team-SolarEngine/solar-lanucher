@@ -10,6 +10,7 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "tauri": "tauri",
+    "dev:x11": "GDK_BACKEND=x11 pnpm run tauri dev",
     "update": "node update.js"
   },
   "license": "GPL-3.0-or-later",

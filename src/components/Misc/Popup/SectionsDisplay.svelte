@@ -1,11 +1,11 @@
 <script lang="ts">
     import { invoke } from "@tauri-apps/api/core";
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import CardApp from "../../../components/CardApp.svelte";
     import { imageSrc, getOS } from "$lib/sys";
     import { getWord } from "$lib/localization";
     import { loadSetting } from "$lib/settings";
     import { loadApps, type AppData } from "$lib/apps";
+    import { getContext } from "svelte";
 
     let {
         workingDirectory,
@@ -23,14 +23,7 @@
         enabled: boolean;
     }>>([]);
 
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    }); function useComponentSnackbarError(message: string) {
-        useSnackbarError(message, snackbar);
-    }
-
+    const Logger: any = getContext('logger');
     let instancesOfInstnaces = $state<AppData[]>([]);
     let instancesDialog = $state(false);
     let selectedModFolder = $state("");
@@ -44,7 +37,12 @@
         try {
             await invoke("open_folder", { path: workingDirectory });
         } catch (e) {
-            useComponentSnackbarError(`Failed to open folder: ${e}`);
+            Logger({
+                active: true,
+                show: true,
+                type: "error",
+                message: `Failed to open folder: ${e}`
+            });
         }
     }
 
@@ -73,7 +71,12 @@
                 mods.push({ ...(await readMod(modFolder.path)), enabled: false });
             }
         } catch (error) {
-            useComponentSnackbarError(`Failed to list ${modsFolder}: ${error}`);
+            Logger({
+                active: true,
+                show: true,
+                type: "error",
+                message: `Failed to list ${modsFolder}: ${error}`
+            });
         }
     }
 
@@ -134,7 +137,12 @@
             });
             await listMods();
         } catch (error) {
-            useComponentSnackbarError(`Failed to toggle mod: ${error}`);
+            Logger({
+                active: true,
+                show: true,
+                type: "error",
+                message: `Failed to toggle mod: ${error}`
+            });
         }
     }
 
@@ -151,7 +159,12 @@
             await invoke("trash_folder", { modFolder });
             await listMods();
         } catch(e) {
-            useComponentSnackbarError(`Failed to trash folder: ${e}`)
+            Logger({
+                active: true,
+                show: true,
+                type: "error",
+                message: `Failed to trash folder: ${e}`
+            });
         }
     }
 
@@ -161,7 +174,12 @@
             if (await getOS() == "windows") workingDirectory.replaceAll("/", "\\")
             await invoke("pure_run_command", { command: editorCMD, args: [workingDirectory] })
         } catch(e) {
-            useComponentSnackbarError(`Failed to open editor: ${e}`)
+            Logger({
+                active: true,
+                show: true,
+                type: "error",
+                message: `Failed to open editor: ${e}`
+            });
         }
     }
 
@@ -178,8 +196,12 @@
             await trashMod(modFolder)
             instancesDialog = false;
         } catch(e) {
-            useComponentSnackbarError(`Failed to transfer mod folder: ${e}`)
-            console.error(e)
+            Logger({
+                active: true,
+                show: true,
+                type: "error",
+                message: `Failed to transfer mod folder: ${e}`
+            });
         }
     }
 
@@ -199,7 +221,7 @@
         try {
             instancesOfInstnaces = await loadApps();
         } catch (e) {
-            console.error("Failed to load apps:", e);
+            Logger({ active: true, show: true, type: "error", message: `Failed to load apps: ${e}` });
         }
     }
 
@@ -282,8 +304,6 @@
         <span>{#await getWord("global.no_instances_found") then word}{@html word}{/await}</span>
     {/if}
 </dialog>
-
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>
 
 <style>
     :global(code) {

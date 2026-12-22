@@ -1,11 +1,11 @@
 <script lang="ts">
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import { getUserLanguage, getWord, getLocalization } from "$lib/localization";
-    import { onMount } from "svelte";
+    import { getContext, onMount } from "svelte";
     import { saveSetting } from "$lib/settings";
 
     let { currentlyOpen = $bindable() } = $props();
     let requireRestart = $state(false);
+    const Logger: any = getContext('logger');
 
     let localization = $state("");
 
@@ -19,12 +19,6 @@
       { name: "Italy", code: "it-IT", flag: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Flag_of_Italy.svg/250px-Flag_of_Italy.svg.png?utm_source=it.wikipedia.org&utm_campaign=parser&utm_content=thumbnail", translator: "Sely"},
     ]);
 
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    }); function useComponentSnackbarError(message: string) { useSnackbarError(message, snackbar); }
-
     async function saveLanguage(value: any) {
         /*
          * This function saves the language string setting to the backend.
@@ -33,7 +27,7 @@
          *    value: string -> the new value of the language
          */
 
-        console.log("Saving language:", value);
+        Logger({ active: true, show: true, type: "error", message: `Saving language: ${value}` });
         requireRestart = true;
         await saveSetting("currentLanguage", value)
     }
@@ -53,8 +47,8 @@
 
         const fixedNum = count / totalCount * 100
         return [Number(fixedNum.toFixed(1)), totalCount - count];
-      } catch (error) {
-        console.log("Error getting total localization words:", error);
+      } catch (e) {
+        Logger({ active: true, show: true, type: "error", message: `Error getting total localization words: ${e}` });
       }
     }
 
@@ -112,5 +106,3 @@
 <style>
     .selected { border-left: 3px solid var(--primary); }
 </style>
-
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>

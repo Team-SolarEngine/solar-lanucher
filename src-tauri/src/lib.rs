@@ -14,7 +14,9 @@ mod downloading;
 mod mods_togglers;
 mod misc;
 mod seven_zip;
+mod logs;
 
+use logs::info as l_info;
 use tauri::Manager;
 
 #[tauri::command]
@@ -78,7 +80,7 @@ pub fn run() {
              * already forwards any deep link argument to the running instance
              * before this callback fires.
              */
-            println!("single instance triggered with: {argv:?} for {}", app.package_info().name);
+            l_info(&format!("single instance triggered with: {argv:?} for {}", app.package_info().name));
         }))
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
@@ -122,6 +124,11 @@ pub fn run() {
             apps::is_running_in_flatpak,
             apps::kill_app,
             apps::pid_exists,
+            logs::success,
+            logs::debug,
+            logs::warning,
+            logs::error,
+            logs::info,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

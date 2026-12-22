@@ -2,8 +2,8 @@
     import { invoke } from "@tauri-apps/api/core";
     import CardApp from "../CardApp.svelte";
     import { saveSetting } from "$lib/settings";
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import { openUrl } from "@tauri-apps/plugin-opener";
+    import { getContext } from "svelte";
 
     let allLocalization = $state([
       { name: "English", code: "en", flag: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Flag_of_the_United_Kingdom_%281-2%29.svg/250px-Flag_of_the_United_Kingdom_%281-2%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail", translator: "Daveberry" },
@@ -34,7 +34,12 @@
         try {
             await invoke("download_7z");
         } catch(e) {
-            useComponentSnackbarError("Could not download 7zip: " + e)
+            Logger({
+                active: true,
+                show: true,
+                type: "error",
+                message: "Could not download 7zip: " + e
+            });
         }
     }
 
@@ -44,12 +49,7 @@
     let compactMode = $state(false);
     let localization = $state("");
     let { modalForFirstTime = $bindable() } = $props()
-
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    }); function useComponentSnackbarError(message: string) { useSnackbarError(message, snackbar); }
+    const Logger: any = getContext('logger');
 </script>
 
 <div class="overlay" class:active={modalForFirstTime}></div>
@@ -156,8 +156,6 @@
         </button>
     </div>
 </dialog>
-
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>
 
 <style>
     .localization {

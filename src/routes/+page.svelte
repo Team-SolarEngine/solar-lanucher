@@ -2,10 +2,9 @@
     import { invoke } from "@tauri-apps/api/core";
     import { onOpenUrl, getCurrent } from "@tauri-apps/plugin-deep-link";
     import { imageSrc } from "$lib/sys";
-    import { onMount } from "svelte";
+    import { getContext, onMount } from "svelte";
     import "beercss";
     import "material-dynamic-colors";
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import { getWord } from "$lib/localization";
     import { loadSetting, saveSetting } from "$lib/settings";
     import { setContext } from "svelte";
@@ -25,6 +24,7 @@
     import { playSound } from "$lib/sounds";
     import Terminal from "../components/Misc/Terminal.svelte";
     import SelectTerminal from "../components/Misc/SelectTerminal.svelte";
+    import Log from "../components/Misc/Log.svelte";
 
     let apps = $state<AppData[]>([]);
 
@@ -88,15 +88,14 @@
     });
     setContext('activeTerminal', (dat: any) => { activeTerminalMetadata = dat })
 
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    })
-
-    function useComponentSnackbarError(message: string) {
-        useSnackbarError(message, snackbar);
-    }
+    let loggerVar = $state({
+        active: false,
+        show: true,
+        type: "",
+        message: ""
+    });
+    setContext('logger', (dat: any) => { loggerVar = dat })
+    const Logger: any = getContext('logger');
 
     async function handleDeepLink(url: string) {
         /*
@@ -115,7 +114,12 @@
                 modalGameBanana = true;
             }
         } catch (e) {
-            useComponentSnackbarError(`Failed to handle deep link: ${e}`);
+            Logger({
+              active: true,
+              show: true,
+              type: "error",
+              message: `Failed to handle deep link: ${e}`
+            });
         }
     }
 
@@ -151,7 +155,7 @@
         const jsonCall = await invoke("check_json_file")
 
         if (jsonCall) {
-          console.log("Continuing..")
+          Logger({ active: true, show: false, type: "debug", message: `Continuing..` });
           return true;
         }
         else {
@@ -159,7 +163,12 @@
           return false;
         }
       } catch(e) {
-        useComponentSnackbarError(`Could not check for JSON file. ${e}`);
+        Logger({
+          active: true,
+          show: true,
+          type: "error",
+          message: `Could not check for JSON file. ${e}`
+        });
       }
     }
 
@@ -259,13 +268,12 @@
 <DragAndDrop/>
 <ErrorPopup bind:errorDat/>
 <Terminal bind:terminalMetadata/>
-<SelectTerminal thisVar={activeTerminalMetadata}/>
+<SelectTerminal bind:thisVar={activeTerminalMetadata}/>
+<Log bind:logvar={loggerVar} />
 
 <Local onAppAdded={loadInstances} bind:localInstanceDat/>
 <Download bind:downloadEngineDat />
 <GameBananaMod bind:modalGameBanana modId={gameBananaModId} />
-
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>
 
 <style>
     .window {

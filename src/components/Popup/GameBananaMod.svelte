@@ -1,6 +1,5 @@
 <script lang="ts">
     import { invoke } from "@tauri-apps/api/core";
-    import { useSnackbarError, type Snackbar } from "$lib/interface";
     import { pickFile } from "$lib/interface";
     import { sendNotif, getOS } from "$lib/sys";
     import CardApp from "../CardApp.svelte";
@@ -26,16 +25,7 @@
 
     const callError: any = getContext('errorReport');
     const localInstance: any = getContext('localInstance');
-
-    let snackbar = $state<Snackbar>({
-        snackbarError: false,
-        snackbarTime: 0,
-        givenError: "",
-    })
-
-    function useComponentSnackbarError(message: string) {
-        useSnackbarError(message, snackbar);
-    }
+    const Logger: any = getContext('logger');
 
     $effect(() => {
         if (modalGameBanana) {
@@ -129,7 +119,12 @@
          *     url: string -> the url pass through to download the mod
          * 
          */
-        if (!downloadPath) return useComponentSnackbarError("Please input a download path.");
+        if (!downloadPath) return Logger({
+            active: true,
+            show: true,
+            type: "error",
+            message: "Please input a download path."
+        });
 
         modalGameBanana = false;
         modalDownload = true;
@@ -162,7 +157,7 @@
         }
 
         let finalDownloadPath = downloadPath + "/" + sanitzedName;
-        console.log(finalDownloadPath)
+        Logger({ active: true, show: false, type: "debug", message: `Finalized download path: ${finalDownloadPath}` });
 
         try {
             await invoke("download_to_custom_dir", { url, filePath: finalDownloadPath, fileName: sanitzedName });
@@ -225,7 +220,7 @@
          *    boolean -> true if the path is a mods or addons folder
          */
         const normalized = path.replace(/\\/g, "/").toLowerCase();
-        console.log(`given path: ${path}\nnormalized: ${normalized}\nis mods path: ${/\/(mods|addons|content)\/?$/.test(normalized)}`)
+        Logger({ active: true, show: false, type: "debug", message: `given path: ${path}\nnormalized: ${normalized}\nis mods path: ${/\/(mods|addons|content)\/?$/.test(normalized)}` });
         return /\/(mods|addons|content)\/?$/.test(normalized);
     }
 
@@ -237,7 +232,7 @@
         try {
             apps = await loadApps();
         } catch (e) {
-            console.error("Failed to load apps:", e);
+            Logger({ active: true, show: true, type: "error", message: `Failed to load apps: ${e}` });
         }
     }
 </script>
@@ -330,5 +325,3 @@
     <span>{#await getWord("download_waiting.description") then word}{@html word}{/await}</span>
     <progress class="wavy indeterminate" value="100" max="100"></progress>
 </dialog>
-
-<div class="snackbar error" class:active={snackbar.snackbarError}>{snackbar.givenError}</div>
