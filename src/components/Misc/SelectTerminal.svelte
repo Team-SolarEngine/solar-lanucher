@@ -12,7 +12,7 @@
         try {
             await invoke("kill_app", { pid })
         } catch(e) {
-            console.error("Error Killing app: " + e)
+            Logger({ active: true, show: true, type: "error", message: `Error Killing app: ${e}` });
         }
     }
 

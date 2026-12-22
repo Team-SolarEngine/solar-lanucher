@@ -155,7 +155,7 @@
         const jsonCall = await invoke("check_json_file")
 
         if (jsonCall) {
-          console.log("Continuing..")
+          Logger({ active: true, show: false, type: "debug", message: `Continuing..` });
           return true;
         }
         else {

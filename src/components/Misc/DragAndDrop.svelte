@@ -23,7 +23,7 @@
         try {
             apps = await loadApps();
         } catch (e) {
-            console.error("Failed to load apps:", e);
+            Logger({ active: true, show: true, type: "error", message: `Failed to load apps: ${e}` });
         }
     }
 
@@ -65,22 +65,22 @@
         getCurrentWebview().onDragDropEvent((event) => {
             if (event.payload.type === "enter") {
                 hoveringDrag = true;
-                console.log("Entering with files:", event.payload.paths);
+                Logger({ active: true, show: false, type: "debug", message: `Entering with files: ${event.payload.paths}` });
             } else if (event.payload.type === "over") {
                 if (!hoveringDrag) {
                     hoveringDrag = true
-                    console.log("Hovering files");
+                    Logger({ active: true, show: false, type: "debug", message: `Hovering files` });
                 }
             } else if (event.payload.type === "drop") {
-                console.log("Dropping files");
                 pathToCopy = event.payload.paths[0];
                 openDialogForInstances = true;
                 loadInstances();
                 hoveringDrag = false;
+                Logger({ active: true, show: false, type: "debug", message: `Dropping files` });
             } else {
                 if (hoveringDrag) {
                     hoveringDrag = false
-                    console.log("Cancelled drop");
+                    Logger({ active: true, show: false, type: "debug", message: `Cancelled drop` });
                 }
             }
         }).then((unlistenFn) => {

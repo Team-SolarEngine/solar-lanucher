@@ -27,7 +27,7 @@
          *    value: string -> the new value of the language
          */
 
-        console.log("Saving language:", value);
+        Logger({ active: true, show: true, type: "error", message: `Saving language: ${value}` });
         requireRestart = true;
         await saveSetting("currentLanguage", value)
     }
@@ -47,8 +47,8 @@
 
         const fixedNum = count / totalCount * 100
         return [Number(fixedNum.toFixed(1)), totalCount - count];
-      } catch (error) {
-        console.log("Error getting total localization words:", error);
+      } catch (e) {
+        Logger({ active: true, show: true, type: "error", message: `Error getting total localization words: ${e}` });
       }
     }
 

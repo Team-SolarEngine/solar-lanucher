@@ -55,7 +55,7 @@
 
             isRunning = instanceIsRunning(workingDirectory);
         } catch (e) {
-            console.error("Failed to check app processes:", e);
+            Logger({ active: true, show: true, type: "error", message: `Failed to check app processes: ${e}` });
             if (!disposed) {
                 isRunning = instanceIsRunning(workingDirectory);
             }
@@ -87,7 +87,7 @@
          *    openTerminal: boolean -> whether to open a terminal or run hidden
          */
         try {
-            console.log(`currrent pid: ${pid}`)
+            Logger({ active: true, show: false, type: "debug", message: `Currrent pid: ${pid}` });
             if (instanceIsRunning(workingDirectory)) {
                 const pids = getInstancePids(workingDirectory);
 
@@ -103,7 +103,7 @@
             }
 
             const sanitized = crypto.randomUUID();
-            console.log(sanitized)
+            Logger({ active: true, show: false, type: "debug", message: `UUID given: ${sanitized}` });
             pid = await invoke("start_app", {
                 workingDir: workingDirectory,
                 commandExec: executeCommand,

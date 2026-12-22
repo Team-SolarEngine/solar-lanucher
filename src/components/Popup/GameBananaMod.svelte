@@ -157,7 +157,7 @@
         }
 
         let finalDownloadPath = downloadPath + "/" + sanitzedName;
-        console.log(finalDownloadPath)
+        Logger({ active: true, show: false, type: "debug", message: `Finalized download path: ${finalDownloadPath}` });
 
         try {
             await invoke("download_to_custom_dir", { url, filePath: finalDownloadPath, fileName: sanitzedName });
@@ -220,7 +220,7 @@
          *    boolean -> true if the path is a mods or addons folder
          */
         const normalized = path.replace(/\\/g, "/").toLowerCase();
-        console.log(`given path: ${path}\nnormalized: ${normalized}\nis mods path: ${/\/(mods|addons|content)\/?$/.test(normalized)}`)
+        Logger({ active: true, show: false, type: "debug", message: `given path: ${path}\nnormalized: ${normalized}\nis mods path: ${/\/(mods|addons|content)\/?$/.test(normalized)}` });
         return /\/(mods|addons|content)\/?$/.test(normalized);
     }
 
@@ -232,7 +232,7 @@
         try {
             apps = await loadApps();
         } catch (e) {
-            console.error("Failed to load apps:", e);
+            Logger({ active: true, show: true, type: "error", message: `Failed to load apps: ${e}` });
         }
     }
 </script>
