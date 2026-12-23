@@ -3,6 +3,7 @@ use std::process::{Command, Stdio};
 use tauri::{AppHandle, Emitter};
 
 use super::logs::error as l_err;
+use super::logs::warning as l_warn;
 use super::logs::debug as l_debug;
 use super::logs::success as l_success;
 
@@ -112,7 +113,7 @@ pub fn get_file_content(path: String) -> Result<String, String> {
      */
     let content = std::fs::read_to_string(&path)
         .map_err(|e| {
-            l_err(&format!("Failed to read {}: {}", path, e));
+            l_warn(&format!("Failed to read {}: {}", path, e));
             format!("Failed to read {}: {}", path, e)
         })?;
     Ok(content)

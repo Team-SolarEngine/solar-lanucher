@@ -95,7 +95,7 @@
     }
 
     $effect(() => {
-        loadMarkdowns();
+        if (name) loadMarkdowns();
         getSplashes();
         if (Math.random() <= 0.1) solarLauncherTitle = "Solar Lanucher";
     });
