@@ -2,10 +2,15 @@
 
 ## 0.8.11 **[ IN DEVELOPMENT ]**
 
+### Added
+- Better terminal logging with better snackbar calling.
+
 ### Fixed
 - New line terminal bug in unix
+- Flatpak's deeplink and opening a game/mod issue. [Documented right here](https://github.com/Team-SolarEngine/solar-lanucher/wiki/Flatpak).
 
 ### Misc
+- Change License to GNU GPL 3.0
 - **Localization**
   - Updated Indonesian
 
